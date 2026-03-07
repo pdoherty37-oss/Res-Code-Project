@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Precinct Tag Assistant — Step Flow Wizard (Black/Orange) v26</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <style>
+    :root{ --bg:#0a0a0a; --panel:#121212; --ink:#f5f5f5; --muted:#c0c0c0; --accent:#f97316; --accent-2:#ea580c; --border:#1f1f1f; --fieldbg:#0f0f0f; --warn:#d97706; --alert:#b91c1c; --alertBorder:#7f1d1d; }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif;line-height:1.45}
+    .container{max-width:980px;margin:32px auto;padding:0 16px}
+    header h1{margin:0 0 6px 0}
+    .subtitle{color:var(--muted);margin:0 0 16px 0}
+    .card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin:14px 0}
+    .step-title{display:flex;align-items:center;gap:10px;margin:0 0 10px 0}
+    .step-badge{background:#141414;border:1px solid var(--border);color:#ffedd5;border-radius:999px;padding:2px 8px;font-size:12px}
+    .badge{display:inline-block;margin-left:8px;background:#1f2937;border:1px solid #374151;color:#ffedd5;border-radius:999px;padding:2px 8px;font-size:11px}
+    .field{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+    select{padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--fieldbg);color:var(--ink)}
+    .row{display:flex;gap:12px;flex-wrap:wrap}
+    .option{background:#141414;border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:8px}
+    .option input{transform:scale(1.25)}
+    .actions{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+    button{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:9px 14px;font-weight:600;cursor:pointer}
+    button:hover{background:var(--accent-2)}
+    button.secondary{background:#262626}
+    .muted{color:var(--muted);font-size:12px}
+    .hidden{display:none}
+    .progress{position:sticky;top:0;background:#0f0f0f;border-bottom:1px solid var(--border);padding:10px 16px;z-index:9}
+    .progress small{color:#ffedd5}
+    #results .tag{border-left:4px solid var(--accent);padding-left:10px;margin:12px 0}
+    .tag strong{color:var(--accent)}
+    .notes .note{color:#ffffff}
+    .warnings .warn{color:#d97706}
+    .alert{background:var(--alert);border:2px solid var(--alertBorder);color:#fff;padding:12px 14px;border-radius:10px;margin:10px 0;font-weight:700}
+    .alert.small{font-size:13px}
+  </style>
+</head>
+<body>
+  <div class="progress">
+    <strong>Precinct Tag Assistant</strong>
+    <small id="progressText" style="margin-left:8px">Step 1 of 10</small>
+    	<button id="startOverTop" class="secondary" style="margin-left:12px">Start over</button>
+  </div>
+  <main class="container">
+    <header>
+      <h1>Step Flow Wizard</h1>
+      <p class="subtitle">ASFT = Apple Software Repair (iOS). SDFT = Same Day Full Tag (counter work for SI/SR/PR). Yes/No choices auto‑advance where appropriate; banner steps require pressing Continue.</p>
+    </header>
+
+    <!-- Step 1: Device type -->
+    <section class="card" id="step1">
+      <div class="step-title"><span class="step-badge">Step 1</span><h2>What type of device?</h2></div>
+      <label class="field">
+        <span>Device type</span>
+        <select id="device_type">
+          <option value="" selected disabled>Select a device type</option>
+          <option value="computer">Computer (Windows/macOS)</option>
+          <option value="apple_ios">Apple iOS/iPadOS (iPhone/iPad/iPod)</option>
+          <option value="non_computing">Non‑computing (wearable, Blu‑ray, camera, mobile accessories, etc.)</option>
+        </select>
+      </label>
+      <div class="actions">
+        <button id="next1">Continue</button>
+</div>
+    </section>
+
+    <!-- Step 2: Number of computers (1 or 2) -->
+    <section class="card hidden" id="step2">
+      <div class="step-title"><span class="step-badge">Step 2</span><h2>How many computers are we working with?</h2></div>
+      <div class="row">
+        <label class="option"><input type="radio" name="num_computers" value="1" id="num_1"> <span>1</span></label>
+        <label class="option"><input type="radio" name="num_computers" value="2" id="num_2"> <span>2</span></label>
+      </div>
+      <div class="actions">
+        <button class="secondary" id="back2">Back</button>
+        <button id="next2" class="disabled">Continue</button>
+</div>
+    </section>
+
+    <!-- Step 4: Old device disposition (only when 2 devices) -->
+    <section class="card hidden" id="step4">
+      <div class="step-title"><span class="step-badge">Step 4</span><h2>Old device disposition</h2></div>
+      <label class="field">
+        <span>What are they doing with the old device?</span>
+        <select id="old_device_disposition">
+          <option value="" selected>Select an option</option>
+          <option value="keep">Keep & tune up/wipe</option>
+          <option value="recycle">Recycle (remove drive)</option>
+        </select>
+      </label>
+      <div class="actions">
+        <button class="secondary" id="back4">Back</button>
+        <button id="next4">Continue</button>
+</div>
+    </section>
+
+    <!-- Step 5: Work location (SDFT trigger for 1-device computer) -->
+    <section class="card hidden" id="step5">
+      <div class="step-title"><span class="step-badge">Step 5</span><h2>Where will this work be completed?</h2></div>
+      <div id="sdfTbanner" class="alert hidden">SDFTs (Same Day Full Tags): CAs must close these tags immediately when work is done at the counter. Do not leave them open in queue for ARAs to find and close later.</div>
+      <div class="row">
+        <label class="option"><input type="radio" name="work_loc" id="work_counter"> <span>Completed at the counter (SDFT)</span></label>
+        <label class="option"><input type="radio" name="work_loc" id="work_checkedin"> <span>Device is checked in</span></label>
+      </div>
+      <div class="actions">
+        <button class="secondary" id="back5">Back</button>
+        <button id="next5" class="disabled">Continue</button>
+</div>
+    </section>
+
+    <!-- Step 6: Password Reset -->
+    <section class="card hidden" id="step6">
+      <div class="step-title"><span class="step-badge">Step 6</span><h2>Do we need to perform <em>Password Reset</em>?</h2></div>
+      <div class="row">
+        <label class="option"><input type="radio" name="sys_pwd" id="sys_yes"> <span>Yes — <strong>Password Reset</strong> (Windows/macOS system login)</span></label>
+        <label class="option"><input type="radio" name="sys_pwd" id="sys_no"> <span>No</span></label>
+      </div>
+      <p class="muted">Online account passwords (e.g., Gmail) are not "Password Reset" — use software guidance.</p>
+      <div class="actions">
+        <button class="secondary" id="back6">Back</button>
+        <button id="next6">Continue</button>
+</div>
+    </section>
+
+    <!-- Step 7: Software Install (asked only for SDFT and non-computing) -->
+    <section class="card hidden" id="step7">
+      <div class="step-title"><span class="step-badge">Step 7</span><h2 id="sw7Title">Software Install</h2></div>
+      <div class="row" id="sw7Row"></div>
+      <div class="actions">
+        <button class="secondary" id="back7">Back</button>
+        <button id="next7" class="disabled">Continue</button>
+</div>
+    </section>
+
+    <!-- Step 8: Software Repair -->
+    <section class="card hidden" id="step8">
+      <div class="step-title"><span class="step-badge">Step 8</span><h2>Software Repair</h2></div>
+      <div class="row">
+        <label class="option"><input type="radio" name="sw_repair" id="swrep_yes"> <span>Yes — <strong>Software Repair</strong></span></label>
+        <label class="option"><input type="radio" name="sw_repair" id="swrep_no"> <span>No</span></label>
+      </div>
+      <div id="noncompAlert" class="alert hidden">Device Setup‑only path is the same labor as Consultation. The agent may be doing more work than necessary. Consider Consultation when coaching only.</div>
+      <div class="actions">
+        <button class="secondary" id="back8">Back</button>
+        <button id="next8" class="disabled">Continue</button>
+</div>
+    </section>
+
+    <!-- Step 9: Hardware work (computers; skipped for 2-device 'recycle' path) -->
+    <section class="card hidden" id="step9">
+      <div class="step-title"><span class="step-badge">Step 9</span><h2>Hardware work</h2></div>
+      <div class="row" id="hwRow">
+        <label class="option"><input type="checkbox" value="Memory" class="hw"> <span><strong>Memory Install</strong></span></label>
+        <label class="option"><input type="checkbox" value="HDD/SSD" class="hw"> <span><strong>Hard Drive Install</strong></span></label>
+        <label class="option"><input type="checkbox" value="GPU" class="hw"> <span><strong>Video Card Install</strong></span></label>
+        <label class="option"><input type="checkbox" value="CPU" class="hw"> <span><strong>Computer Processor Install</strong></span></label>
+        <label class="option"><input type="checkbox" value="Battery (Complex)" class="hw"> <span><strong>Complex Battery Install</strong></span></label>
+        <label class="option"><input type="checkbox" value="Misc/Other" class="hw"> <span><strong>Misc Internal Part Install</strong></span></label>
+        <label class="option"><input type="radio" name="hwnone" id="hw_no"> <span>No hardware work</span></label>
+      </div>
+      <div id="hwAlert" class="alert hidden">Hardware selected during counter work: This device should probably be <strong>checked in</strong> for full diagnostic service.</div>
+      <div class="actions">
+        <button class="secondary" id="back9">Back</button>
+        <button id="next9">Continue</button>
+</div>
+    </section>
+
+    <!-- Step 10: iOS specific (Screen Shield) + Reset contact banner -->
+    <section class="card hidden" id="step10">
+      <div class="step-title"><span class="step-badge">Step 10</span><h2>Screen Shield Install (iOS)</h2></div>
+      <div class="row">
+        <label class="option"><input type="radio" name="ss" id="ss_yes"> <span>Yes — <strong>Screen Shield Install</strong></span></label>
+        <label class="option"><input type="radio" name="ss" id="ss_no"> <span>No</span></label>
+      </div>
+      <div id="iosResetBanner" class="alert">Apple Software Repair (ASFT): If the device is being reset, obtain an <strong>alternate contact number</strong> so the client can receive a text message when the reset is complete.</div>
+      <div class="actions">
+        <button class="secondary" id="back10">Back</button>
+        <button id="next10">Continue</button>
+</div>
+    </section>
+
+    <!-- Results -->
+    <section class="card hidden" id="results">
+      <h2>Recommended Tag(s)</h2>
+      <div id="tags"></div>
+      <div id="notes" class="notes"></div>
+      <div id="warnings" class="warnings"></div>
+      <div class="actions">
+        <button id="copyAll">Copy All</button>
+        <button id="downloadTxt" class="secondary">Download .txt</button>
+<span id="copyStatus" class="muted"></span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ===== Constants & helpers =====
+    const LABOR_PRIORITY = [
+      'Data Backup or Transfer','Operating System Repair','PC / Tablet Setup','Diagnostic','Password Reset',
+      'Complex Battery Install','Hard Drive Install','Computer Processor Install','Video Card Install','Memory Install','Misc Internal Part Install',
+      'Software Repair','Software Install','Device Setup','Apple Software Repair','Screen Shield Install'
+    ];
+    const FORBIDDEN_COUNTER = new Set(['Operating System Repair','Diagnostic','Data Backup or Transfer','Operating System Install']);
+    const EXCLUDE_RECYCLE = new Set(['Password Reset','Software Repair']);
+
+    const $ = (id)=>document.getElementById(id);
+
+    const dom = {
+      device_type: $('device_type'), num_1:$('num_1'), num_2:$('num_2'), next2:$('next2'),
+      old_device_disposition:$('old_device_disposition'),
+      work_counter:$('work_counter'), work_checkedin:$('work_checkedin'), next5:$('next5'), sdfTbanner:$('sdfTbanner'),
+      sys_yes:$('sys_yes'), sys_no:$('sys_no'),
+      sw7Title:$('sw7Title'), sw7Row:$('sw7Row'), next7:$('next7'),
+      swrep_yes:$('swrep_yes'), swrep_no:$('swrep_no'), next8:$('next8'), noncompAlert:$('noncompAlert'),
+      hw_no:$('hw_no'), hwAlert:$('hwAlert'),
+      ss_yes:$('ss_yes'), ss_no:$('ss_no'),
+      results:$('results'), tags:$('tags'), notes:$('notes'), warnings:$('warnings'), copyStatus:$('copyStatus'),
+      progressText:$('progressText')
+    };
+
+    const state = {
+      device_type:'', num_devices:null, old_disposition:'',
+      work_location:null, // 'counter' or 'checkedin'
+      system_password_reset:null, sw_install:null, sw_repair:null, hw:[], ios:{screen_shield:false}
+    };
+
+    const steps = 10;
+ const MAX_TAGS = 3; // Guardrail: never recommend 4+ tags (labor misuse risk)
+
+    // ===== Navigation & bindings =====
+    $('next1').onclick = ()=> gotoNextFrom(1);
+ $('startOverTop').onclick = startOver;
+    $('back2').onclick=()=>gotoPrevFrom(2);
+    dom.next2.onclick=()=>gotoNextFrom(2);
+
+    // Step 1: device type selection
+    dom.device_type.onchange = ()=>{ state.device_type = dom.device_type.value; gotoNextFrom(1); };
+
+    // Step 2: number of computers (require selection)
+    dom.num_1.onchange = ()=>{ state.num_devices=1; dom.next2.classList.remove('disabled'); gotoNextFrom(2); };
+    dom.num_2.onchange = ()=>{ state.num_devices=2; dom.next2.classList.remove('disabled'); gotoNextFrom(2); };
+
+    // Step 4: disposition
+    $('back4').onclick=()=>gotoPrevFrom(4);
+    $('next4').onclick=()=>gotoNextFrom(4);
+    dom.old_device_disposition.onchange = ()=>{
+      state.old_disposition = dom.old_device_disposition.value;
+      if(state.old_disposition==='recycle'){
+        state.hw=[]; document.querySelectorAll('.hw:checked').forEach(cb=>cb.checked=false);
+      }
+      gotoNextFrom(4);
+    };
+
+    // Step 5: work location (SDFT) — NO AUTO-ADVANCE
+    $('back5').onclick=()=>gotoPrevFrom(5);
+    if(dom.work_counter){ dom.work_counter.onchange = ()=>{ state.work_location='counter'; dom.sdfTbanner.classList.remove('hidden'); dom.next5.classList.remove('disabled'); }; }
+    if(dom.work_checkedin){ dom.work_checkedin.onchange=()=>{ state.work_location='checkedin'; dom.sdfTbanner.classList.add('hidden'); dom.next5.classList.remove('disabled'); }; }
+    dom.next5.onclick=()=>gotoNextFrom(5);
+
+    // Step 6: PR
+    $('back6').onclick=()=>gotoPrevFrom(6);
+    $('next6').onclick=()=>gotoNextFrom(6);
+    dom.sys_yes.onchange=()=>{ state.system_password_reset=true; gotoNextFrom(6); };
+    dom.sys_no .onchange=()=>{ state.system_password_reset=false; gotoNextFrom(6); };
+
+    // Step 7: SI (asked ONLY for SDFT or non-computing)
+    $('back7').onclick=()=>gotoPrevFrom(7);
+    dom.next7.onclick=()=>gotoNextFrom(7);
+
+    // Step 8: SR
+    $('back8').onclick=()=>gotoPrevFrom(8);
+    dom.next8.onclick=()=>gotoNextFrom(8);
+    dom.swrep_yes.onchange=()=>{ state.sw_repair=true; updateContinueEnablement(); if(state.device_type==='non_computing'){ dom.noncompAlert.classList.add('hidden'); } gotoNextFrom(8); };
+    dom.swrep_no .onchange=()=>{ state.sw_repair=false; updateContinueEnablement(); if(state.device_type==='non_computing' && state.sw_install===false && state.sw_repair===false){ dom.noncompAlert.classList.remove('hidden'); } gotoNextFrom(8); };
+
+    // Step 9: Hardware
+    $('back9').onclick=()=>gotoPrevFrom(9);
+    $('next9').onclick=()=>gotoNextFrom(9);
+
+    // Step 10: iOS
+    $('back10').onclick=()=>gotoPrevFrom(10);
+    $('next10').onclick=()=>gotoNextFrom(10);
+    dom.ss_yes.onchange=()=>{ state.ios.screen_shield=true; gotoNextFrom(10); };
+    dom.ss_no .onchange=()=>{ state.ios.screen_shield=false; gotoNextFrom(10); };
+
+    // Global hardware checkbox listener
+    document.addEventListener('change',(e)=>{
+      if(e.target.classList && e.target.classList.contains('hw')){
+        state.hw = Array.from(document.querySelectorAll('.hw:checked')).map(x=>x.value);
+        if(state.work_location==='counter' && state.hw.length){ dom.hwAlert.classList.remove('hidden'); } else { dom.hwAlert.classList.add('hidden'); }
+      }
+    });
+    if(dom.hw_no){ dom.hw_no.onchange=()=>{ dom.hwAlert.classList.add('hidden'); gotoNextFrom(9); }; }
+
+    // Step 7 dynamic row
+    function renderSWInstallRow(){
+      dom.sw7Row.innerHTML='';
+      const askSI = (state.device_type==='computer' && state.num_devices===1 && state.work_location==='counter') || (state.device_type==='non_computing');
+      if(askSI){
+        const sy = optionRadio('sw_install_yes','sw_install','Yes — Software Install');
+        const sn = optionRadio('sw_install_no','sw_install','No');
+        dom.sw7Row.appendChild(sy); dom.sw7Row.appendChild(sn);
+        $('sw_install_yes').onchange = ()=>{ state.sw_install=true; updateContinueEnablement(); gotoNextFrom(7); };
+        $('sw_install_no') .onchange = ()=>{ state.sw_install=false; updateContinueEnablement(); gotoNextFrom(7); };
+      } else {
+        const p=document.createElement('div'); p.className='muted'; p.textContent='Software Install is assumed for checked-in computers.'; dom.sw7Row.appendChild(p);
+        state.sw_install=true; if(dom.next7) dom.next7.classList.remove('disabled');
+      }
+    }
+
+    // ===== Flow logic =====
+    function stepApplies(i){
+      const dt = state.device_type;
+      const disp = state.old_disposition || (dom.old_device_disposition ? dom.old_device_disposition.value : '');
+      const wl = state.work_location;
+      if(!dt) return i===1;
+
+      if(dt==='computer'){
+        if(i===2) return true;
+        if(i===4) return state.num_devices===2;
+        if(i===5) return state.num_devices===1; // Ask location first for 1-device
+        if(i===6) return state.num_devices===1 || state.num_devices===2; // PR
+        if(i===7) return (state.num_devices===1 && wl==='counter') || dt==='non_computing'; // SI asked only for SDFT/non-computing
+        if(i===8) return state.num_devices===1 || state.num_devices===2; // SR
+        if(i===9) return !(state.num_devices===2 && disp==='recycle'); // HW
+        if(i===10) return false; // iOS only
+        return i===1;
+      }
+
+      if(dt==='apple_ios'){
+        if(i===10) return true; // iOS
+        return i===1;
+      }
+
+      if(dt==='non_computing'){
+        if(i===7) return true; // SI
+        if(i===8) return true; // SR
+        return i===1;
+      }
+      return i===1;
+    }
+
+    function gotoNextFrom(current){
+      if(current===1 && !dom.device_type.value) return;
+      if(current===2 && (state.num_devices===null)) return;
+      if(current===4 && state.num_devices===2 && ((dom.old_device_disposition && dom.old_device_disposition.value===''))) return;
+      if(current===5 && state.num_devices===1 && state.work_location===null) return;
+
+      for(let i=current+1;i<=steps;i++){
+        if(stepApplies(i)){ showStep(i); return; }
+      }
+      generateResults();
+    }
+
+    function gotoPrevFrom(current){
+      for(let i=current-1;i>=1;i--){ if(stepApplies(i)){ showStep(i); return; } }
+      showStep(1);
+    }
+
+    function showStep(n){
+      for(let i=1;i<=steps;i++){
+        const el=document.getElementById('step'+i);
+        if(el) el.classList.toggle('hidden', i!==n || !stepApplies(i));
+      }
+      dom.results.classList.add('hidden');
+      dom.progressText.textContent = `Step ${n} of ${steps}`;
+      window.scrollTo({top:0, behavior:'smooth'});
+      if(n===7) renderSWInstallRow();
+      updateContinueEnablement();
+    }
+
+    function updateContinueEnablement(){
+      if(dom.next2) dom.next2.classList.toggle('disabled', state.num_devices===null);
+      if(dom.next5) dom.next5.classList.toggle('disabled', (state.num_devices===1 && state.work_location===null));
+      const askSI = (state.device_type==='computer' && state.num_devices===1 && state.work_location==='counter') || (state.device_type==='non_computing');
+      if(dom.next7) dom.next7.classList.toggle('disabled', (askSI && state.sw_install===null));
+      const needSR = (state.device_type==='computer' && (state.num_devices===1 || state.num_devices===2)) || state.device_type==='non_computing';
+      if(dom.next8) dom.next8.classList.toggle('disabled', (needSR && state.sw_repair===null));
+    }
+
+    function startOver(){
+      state.device_type=''; state.num_devices=null; state.old_disposition=''; state.work_location=null;
+      state.system_password_reset=null; state.sw_install=null; state.sw_repair=null; state.hw=[]; state.ios.screen_shield=false;
+      document.querySelectorAll('input[type="checkbox"]').forEach(cb=>cb.checked=false);
+      document.querySelectorAll('input[type="radio"]').forEach(rb=>rb.checked=false);
+      document.querySelectorAll('select').forEach(sel=>{ sel.value=''; sel.selectedIndex=0; });
+      dom.sw7Row.innerHTML=''; if(dom.noncompAlert) dom.noncompAlert.classList.add('hidden'); if(dom.hwAlert) dom.hwAlert.classList.add('hidden'); dom.sdfTbanner.classList.add('hidden');
+      dom.results.classList.add('hidden'); dom.tags.innerHTML=''; dom.notes.innerHTML=''; dom.warnings.innerHTML=''; dom.copyStatus.textContent='';
+      updateContinueEnablement(); showStep(1);
+    }
+
+    function optionRadio(id,name,label){
+      const div=document.createElement('label');
+      div.className='option';
+      div.innerHTML=`<input type="radio" name="${name}" id="${id}"> <span>${label}</span>`;
+      return div;
+    }
+
+    function uniq(arr){ const seen=new Set(); const out=[]; (arr||[]).forEach(x=>{ if(!seen.has(x)){ seen.add(x); out.push(x); } }); return out; }
+    function addHardwareNames(list, items){ (items||[]).forEach(it=>{ if(it==='Memory') list.push('Memory Install'); else if(it==='HDD/SSD') list.push('Hard Drive Install'); else if(it==='GPU') list.push('Video Card Install'); else if(it==='CPU') list.push('Computer Processor Install'); else if(it==='Battery (Complex)') list.push('Complex Battery Install'); else if(it==='Misc/Other') list.push('Misc Internal Part Install'); }); }
+    function sortByLaborPriority(services){ const rank=(s)=>{const i=LABOR_PRIORITY.indexOf(s); return i<0?999:i;}; return uniq(services).sort((a,b)=> rank(a)-rank(b)); }
+    function capServices(services, max=4){ const sorted=sortByLaborPriority(services); return { primary: sorted.slice(0,max), overflow: sorted.slice(max) }; }
+    function fillTagWithOverflow(baseList, overflow){ const space = 4 - baseList.length; if(space<=0) return {list: baseList, remaining: overflow}; const sorted = sortByLaborPriority(overflow); const toAdd=[]; for(const s of sorted){ if(toAdd.length>=space) break; if(!baseList.includes(s)) toAdd.push(s); } const remaining = overflow.filter(x=> !toAdd.includes(x)); return { list: uniq(baseList.concat(toAdd)), remaining: uniq(remaining) };
+    }
+    function filterCounter(services){ if(!services||!services.length) return []; return services.filter(s=> !FORBIDDEN_COUNTER.has(s)); }
+    function filterRecycleOverflow(services){ if(!services||!services.length) return []; return services.filter(s=> !EXCLUDE_RECYCLE.has(s)); }
+
+    // ===== Recommendation engine =====
+ function finalizeRecommendation(r){
+   // Guardrail: never recommend 4+ tags. Cap to MAX_TAGS and explain why.
+   if((r.tags||[]).length > MAX_TAGS){
+     const extra = r.tags.slice(MAX_TAGS);
+     const omitted = extra.flatMap(t=>t.services||[]);
+     r.tags = r.tags.slice(0, MAX_TAGS);
+     r.warnings = (r.warnings||[]).concat([
+       'Do not create 4 tags on a single interaction. Recommending 4 tags encourages labor misuse and should not be done. If the work truly requires more scopes, pause and partner with a leader to choose the correct, ethical tag structure.'
+     ]);
+     if(omitted.length){
+       r.warnings.push('Additional services were intentionally not split into extra tags: ' + Array.from(new Set(omitted)).join(', ') + '.');
+     }
+   }
+   return r;
+ }
+
+    function recommendServices(){
+      const tags=[], notes=[], warnings=[];
+      const dt=state.device_type; const disp = state.old_disposition || (dom.old_device_disposition?dom.old_device_disposition.value:''); const wl=state.work_location;
+
+      // iOS (ASFT)
+      if(dt==='apple_ios'){
+        const svcs=['Apple Software Repair']; if(state.ios.screen_shield) svcs.push('Screen Shield Install');
+        const c=capServices(svcs); tags.push({name:'Tag 1', services:c.primary, reason:'Apple Software Repair (iOS)'});
+        if(c.overflow.length) tags.push({name:'Tag 2 (Overflow)', services:c.overflow, reason:'Overflow beyond 4 services — consider separate tag'});
+        return finalizeRecommendation({tags, notes, warnings});
+      }
+
+      // Non-computing
+      if(dt==='non_computing'){
+        const s=[]; if(state.sw_install===true) s.push('Software Install'); if(state.sw_repair===true) s.push('Software Repair');
+        const c=capServices(s); tags.push({name:'Tag 1', services:c.primary, reason:'Non-computing software assistance'});
+        if(c.overflow.length) tags.push({name:'Tag 2 (Overflow)', services:c.overflow, reason:'Overflow beyond 4 services — consider separate tag'});
+        return finalizeRecommendation({tags, notes, warnings});
+      }
+
+      // Computers — 1 device (SDFT or Check-in)
+      if(state.num_devices===1){
+        let svcs=[]; let reason='';
+        if(wl==='counter'){ // SDFT — only SI/SR/PR + HW; filter counter-forbidden just in case
+          if(state.system_password_reset) svcs.push('Password Reset');
+          if(state.sw_install===true) svcs.push('Software Install');
+          if(state.sw_repair===true) svcs.push('Software Repair');
+          addHardwareNames(svcs, state.hw);
+          svcs = filterCounter(svcs);
+          reason = 'SDFT (Over-the-counter) — close immediately';
+        } else { // Checked-in — baseline assumed
+          svcs = ['Data Backup or Transfer','Operating System Repair','Diagnostic','Software Install'];
+          if(state.system_password_reset) svcs.push('Password Reset');
+          if(state.sw_repair===true) svcs.push('Software Repair');
+          addHardwareNames(svcs, state.hw);
+          reason = 'Checked-in device — baseline + selected services';
+          notes.push('Data Backup or Transfer: charge per unique source/destination combination (separate tag or usage per combination).');
+        }
+        const c=capServices(svcs); tags.push({name:'Tag 1', services:c.primary, reason}); if(c.overflow.length) tags.push({name:'Tag 2 (Overflow)', services:c.overflow, reason:'Overflow beyond 4 services — consider separate tag'});
+        return finalizeRecommendation({tags, notes, warnings});
+      }
+
+      // Computers — 2 devices (no SDFT step)
+      if(state.num_devices===2){
+        // Tag 1 (new device)
+        let tag1 = ['Data Backup or Transfer','Software Install','PC / Tablet Setup'];
+        if(state.system_password_reset) tag1.push('Password Reset');
+        if(state.sw_repair===true) tag1.push('Software Repair');
+        let reason1 = 'New PC migration';
+        let c1=capServices(tag1); let tag1Primary=c1.primary.slice(); let tag1Overflow=c1.overflow.slice();
+        tags.push({name:'Tag 1', services:tag1Primary, reason:reason1}); if(tag1Overflow.length && disp!=='recycle'){ tags.push({name:'Tag 2 (Overflow)', services:tag1Overflow, reason:'Overflow beyond 4 services — consider separate tag'}); }
+        notes.push('Data Backup or Transfer: charge per unique source/destination combination (separate tag or usage per combination).');
+
+        // Tag 2 (old device)
+        let tag2=[]; let reason2='';
+        if(disp==='recycle'){
+          tag2 = ['Hard Drive Install']; reason2='Drive removal prior to recycling';
+          const filled = fillTagWithOverflow(tag2.slice(), filterRecycleOverflow(tag1Overflow.slice())); tag2 = filled.list; tag1Overflow = filled.remaining;
+          if(tag1Overflow.length){ tags.push({ name:'Tag 3 (Overflow)', services:tag1Overflow, reason:'Overflow beyond 4 services — consider separate tag' }); }
+        } else if(disp==='keep'){
+          tag2.push('Diagnostic','Operating System Repair'); reason2='Old device tune-up/wipe';
+          tag2.push('Software Install'); if(state.system_password_reset) tag2.push('Password Reset'); if(state.sw_repair===true) tag2.push('Software Repair'); addHardwareNames(tag2, state.hw);
+          const c2=capServices(tag2);
+          const moved = fillTagWithOverflow(tag1Primary.slice(), c2.overflow.slice()); tag1Primary = moved.list; const newTag2Overflow = moved.remaining;
+          tags[0] = { name:'Tag 1', services:tag1Primary, reason:reason1, badge: (c2.overflow.length && (tag1Primary.length>c1.primary.length)) ? '+ Overflow' : null };
+          tags.push({ name:'Tag 2', services:c2.primary, reason:reason2 }); if(newTag2Overflow.length){ tags.push({ name:'Tag 3 (Overflow)', services:newTag2Overflow, reason:'Overflow beyond 4 services — consider separate tag' }); }
+          return finalizeRecommendation({tags, notes, warnings});
+        }
+        tags.push({ name:'Tag 2', services:capServices(tag2).primary, reason:reason2 });
+        return finalizeRecommendation({tags, notes, warnings});
+      }
+      return finalizeRecommendation({tags, notes, warnings});
+    }
+
+    function generateResults(){ const r=recommendServices(); renderResults(r); }
+
+    function serviceExplanation(name){
+      switch(name){
+        case 'PC / Tablet Setup': return 'First-time setup for new PC/tablet; cannot be combined with OS Repair/Install.';
+        case 'Data Backup or Transfer': return 'Back up/transfer client data; SOP specifies charge per unique source/destination combination.';
+        case 'Password Reset': return 'Reset system login password for Windows/macOS (not online accounts).';
+        case 'Diagnostic': return 'Full diagnostic to determine device issues and repair path.';
+        case 'Operating System Repair': return 'Repair OS-level issues (malware cleanup, stability, drivers) per SOP.';
+        case 'Software Install': return 'Install requested applications (and standard items like ad blockers).';
+        case 'Software Repair': return 'Repair malfunctioning applications (crashes, errors).';
+        case 'Apple Software Repair': return 'Assist with iOS/iPadOS software issues (resets, updates, app troubleshooting).';
+        case 'Device Setup': return 'Set up non-computing devices and companion apps as needed.';
+        case 'Screen Shield Install': return 'Install protective screen shield on iPhone/iPad.';
+        case 'Memory Install': return 'Install RAM modules; verify compatibility and functionality.';
+        case 'Hard Drive Install': return 'Install HDD/SSD; configure as needed, often used for recycle scenarios (drive removal).';
+        case 'Video Card Install': return 'Install GPU and related drivers/configuration.';
+        case 'Computer Processor Install': return 'Install CPU (advanced service); includes BIOS update when required.';
+        case 'Complex Battery Install': return 'Replace internal laptop battery (complex); validate proper operation.';
+        case 'Misc Internal Part Install': return 'Install internal parts (fans, heatsinks, misc).';
+        default: return '';
+      }
+    }
+
+    function renderResults(result){
+      dom.results.classList.remove('hidden'); dom.tags.innerHTML=''; dom.notes.innerHTML=''; dom.warnings.innerHTML=''; dom.copyStatus.textContent='';
+  // Render red banner warnings (labor misuse / guardrails)
+  (result.warnings||[]).forEach(msg=>{
+    const a=document.createElement('div'); a.className='alert small'; a.textContent=msg;
+    dom.warnings.appendChild(a);
+  });
+      const lines=[];
+      result.tags.forEach(t=>{
+        const d=document.createElement('div'); d.className='tag';
+        const title = t.badge ? `${t.name} <span class="badge">${t.badge}</span>` : t.name;
+        const hl=`${t.name}: ${t.services.join(', ')}`;
+        d.innerHTML=`<strong>${title}: ${t.services.join(', ')}</strong><br><span class="muted">${t.reason||''}</span>`;
+        dom.tags.appendChild(d);
+        lines.push(hl);
+        if(t.reason) lines.push(`  Reason: ${t.reason}`);
+        t.services.forEach(s=>{ const exp=serviceExplanation(s); if(exp){ const p=document.createElement('div'); p.className='note'; p.textContent=`• ${s}: ${exp}`; dom.notes.appendChild(p); lines.push(`Note: ${s} — ${exp}`); } });
+      });
+      dom.tags.dataset.copy = lines.join('\n');
+      window.scrollTo({top:document.body.scrollHeight, behavior:'smooth'});
+    }
+
+    // Copy/Download helpers
+    $('copyAll').onclick = ()=>{
+      const text=dom.tags.dataset.copy||''; if(!text){ dom.copyStatus.textContent='Nothing to copy.'; return; }
+      navigator.clipboard.writeText(text).then(()=> dom.copyStatus.textContent='Copied.').catch(()=>{
+        dom.copyStatus.textContent='Select & copy manually:';
+        const code=document.createElement('code'); code.className='block'; code.textContent=text; dom.tags.appendChild(code);
+      });
+    };
+    $('downloadTxt').onclick = ()=>{
+      const text=dom.tags.dataset.copy||''; if(!text){ dom.copyStatus.textContent='Nothing to download.'; return; }
+      const blob=new Blob([text],{type:'text/plain'}); const url=URL.createObjectURL(blob);
+      const a=document.createElement('a'); a.href=url; a.download='Precinct_Tag_Assistant.txt'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      dom.copyStatus.textContent='Downloaded.';
+    };
+
+    // Init
+    showStep(1);
+  </script>
+</body>
+</html>
