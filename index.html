@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Precinct Tag Assistant — Res Code Wizard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <style>
+    :root{ --bg:#0a0a0a; --panel:#121212; --ink:#f5f5f5; --muted:#c0c0c0; --accent:#f97316; --accent-2:#ea580c; --border:#1f1f1f; --fieldbg:#0f0f0f; --alert:#b91c1c; --alertBorder:#7f1d1d; }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif;line-height:1.45}
+    .container{max-width:980px;margin:32px auto;padding:0 16px}
+    header h1{margin:0 0 6px 0}
+    .subtitle{color:var(--muted);margin:0 0 16px 0}
+    .card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin:14px 0}
+    .step-title{display:flex;align-items:center;gap:10px;margin:0 0 10px 0}
+    .step-badge{background:#141414;border:1px solid var(--border);color:#ffedd5;border-radius:999px;padding:2px 8px;font-size:12px}
+    .field{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+    select{padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--fieldbg);color:var(--ink)}
+    .row{display:flex;gap:12px;flex-wrap:wrap}
+    .option{background:#141414;border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:8px}
+    .option input{transform:scale(1.25)}
+    .actions{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+    button{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:9px 14px;font-weight:600;cursor:pointer}
+    button:hover{background:var(--accent-2)}
+    button.secondary{background:#262626}
+    .muted{color:var(--muted);font-size:12px}
+    .hidden{display:none}
+    .progress{position:sticky;top:0;background:#0f0f0f;border-bottom:1px solid var(--border);padding:10px 16px;z-index:9}
+    .progress small{color:#ffedd5}
+    #results .tag{border-left:4px solid var(--accent);padding-left:10px;margin:12px 0}
+    .tag strong{color:var(--accent)}
+    .alert{background:var(--alert);border:2px solid var(--alertBorder);color:#fff;padding:12px 14px;border-radius:10px;margin:10px 0;font-weight:700}
+    .alert.small{font-size:13px}
+  </style>
+</head>
+<body>
+  <div class="progress">
+    <strong>Precinct Tag Assistant</strong>
+    <small id="progressText" style="margin-left:8px">Step 1 of 10</small>
+  </div>
+
+  <main class="container">
+    <header>
+      <h1>Res Code Wizard</h1>
+      <p class="subtitle">ASFT = Apple Software Repair (iOS). SDFT = Same Day Full Tag (counter work for Software installs, Software Repairs, Password Resets, and HW installs).</p>
+    </header>
+
+    <!-- Step 1 -->
+    <section class="card" id="step1">
+      <div class="step-title"><span class="step-badge">Step 1</span><h2>What type of device?</h2></div>
+      <label class="field">
+        <span>Device type</span>
+        <select id="device_type">
+          <option value="" selected disabled>Select a device type</option>
+          <option value="computer">Computer (Windows/macOS)</option>
+          <option value="apple_ios">Apple iOS/iPadOS (iPhone/iPad/iPod)</option>
+          <option value="non_computing">Non-computing (wearable, Blu-ray, camera, mobile accessories, etc.)</option>
+          <option value="service_center">Shipping out to Service Center</option>
+ <option value="custom_build">Custom builds</option>
+        </select>
+      </label>
+      <div class="actions">
+        <button type="button" id="next1">Continue</button>
+        <button type="button" id="startOver1" class="secondary">Start over</button>
+      </div>
+    </section>
+
+    <!-- Step 2 -->
+    <section class="card hidden" id="step2">
+      <div class="step-title"><span class="step-badge">Step 2</span><h2>What type of computer appointment is this?</h2></div>
+      <div class="row">
+        <label class="option"><input type="radio" name="num_computers" value="1" id="num_1"> <span>Single Device</span></label>
+        <label class="option"><input type="radio" name="num_computers" value="2" id="num_2"> <span>New Setup with Old PC</span></label>
+      </div>
+      <div class="actions">
+        <button type="button" id="back2" class="secondary">Back</button>
+        <button type="button" id="next2">Continue</button>
+        <button type="button" id="startOver2" class="secondary">Start over</button>
+      </div>
+    </section>
+
+    <!-- Step 3 -->
+    <section class="card hidden" id="step3">
+      <div class="step-title"><span class="step-badge">Step 3</span><h2>Is this a New PC Setup?</h2></div>
+      <div class="row">
+        <label class="option"><input type="radio" name="single_path" value="standalone" id="single_standalone"> <span>Yes, New PC</span></label>
+        <label class="option"><input type="radio" name="single_path" value="already" id="single_already"> <span>No, Device is already set up</span></label>
+      </div>
+      <div class="actions">
+        <button type="button" id="back3" class="secondary">Back</button>
+        <button type="button" id="next3">Continue</button>
+        <button type="button" id="startOver3" class="secondary">Start over</button>
+      </div>
+    </section>
+
+    <!-- Step 4 -->
+    <section class="card hidden" id="step4">
+      <div class="step-title"><span class="step-badge">Step 4</span><h2>Old device disposition</h2></div>
+      <label class="field">
+        <span>What are they doing with the old device?</span>
+        <select id="old_device_disposition">
+          <option value="" selected disabled>Select an option</option>
+          <option value="keep">Keep & tune up/wipe</option>
+          <option value="recycle">Recycle (remove drive)</option>
+        </select>
+      </label>
+      <div class="actions">
+        <button type="button" id="back4" class="secondary">Back</button>
+        <button type="button" id="next4">Continue</button>
+        <button type="button" id="startOver4" class="secondary">Start over</button>
+      </div>
+    </section>
+
+    
+<!-- Step 5 -->
+<section class="card hidden" id="step5">
+ <div class="step-title"><span class="step-badge">Step 5</span><h2>Where will this work be completed?</h2></div>
+ <div class="row">
+  <label class="option"><input type="radio" name="work_loc" value="checkedin" id="work_checkedin"> <span>Full Check-in</span></label>
+  <label class="option"><input type="radio" name="work_loc" value="counter" id="work_counter"> <span>SDFT done at the counter</span></label>
+ </div>
+ <div class="actions">
+  <button type="button" id="back5" class="secondary">Back</button>
+  <button type="button" id="next5">Continue</button>
+  <button type="button" id="startOver5" class="secondary">Start over</button>
+ </div>
+</section>
+
+<!-- Step 6 -->
+
+    <section class="card hidden" id="step6">
+      <div class="step-title"><span class="step-badge">Step 6</span><h2>Do we need to perform Password Reset?</h2></div>
+      <div class="row">
+        <label class="option"><input type="radio" name="sys_pwd" value="yes" id="sys_yes"> <span>Yes — Password Reset</span></label>
+        <label class="option"><input type="radio" name="sys_pwd" value="no" id="sys_no"> <span>No</span></label>
+      </div>
+      <div class="actions">
+        <button type="button" id="back6" class="secondary">Back</button>
+        <button type="button" id="next6">Continue</button>
+        <button type="button" id="startOver6" class="secondary">Start over</button>
+      </div>
+    </section>
+
+    <!-- Step 8 -->
+    <section class="card hidden" id="step8">
+      <div class="step-title"><span class="step-badge">Step 8</span><h2>Software installs are added by default — does this client also need software repaired?</h2></div>
+      <div class="row">
+        <label class="option"><input type="radio" name="sw_repair" value="yes" id="swrep_yes"> <span>Yes — Software Repair</span></label>
+        <label class="option"><input type="radio" name="sw_repair" value="no" id="swrep_no"> <span>No</span></label>
+      </div>
+      <div class="actions">
+        <button type="button" id="back8" class="secondary">Back</button>
+        <button type="button" id="next8">Continue</button>
+        <button type="button" id="startOver8" class="secondary">Start over</button>
+      </div>
+    </section>
+
+    
+<!-- Step 9a --><!-- Hardware needed? -->
+<section class="card hidden" id="step9a">
+  <div class="step-title"><span class="step-badge">Step 9</span><h2>Do we need to install hardware?</h2></div>
+  <div class="row">
+    <label class="option"><input type="radio" name="hw_needed" value="yes" id="hw_yes"> <span>Yes</span></label>
+    <label class="option"><input type="radio" name="hw_needed" value="no" id="hw_no"> <span>No</span></label>
+  </div>
+  <div class="actions">
+    <button type="button" id="back9a" class="secondary">Back</button>
+    <button type="button" id="next9a">Continue</button>
+    <button type="button" id="startOver9a" class="secondary">Start over</button>
+  </div>
+</section>
+
+
+<!-- Step 9b --><!-- Hardware target device -->
+<section class="card hidden" id="step9b">
+  <div class="step-title"><span class="step-badge">Step 9</span><h2>Which device needs hardware installed?</h2></div>
+  <div class="row">
+    <label class="option"><input type="radio" name="hw_target" value="new" id="hw_t_new"> <span>New Device</span></label>
+    <label class="option"><input type="radio" name="hw_target" value="old" id="hw_t_old"> <span>Old Device</span></label>
+  </div>
+  <div class="actions">
+    <button type="button" id="back9b" class="secondary">Back</button>
+    <button type="button" id="next9b">Continue</button>
+    <button type="button" id="startOver9b" class="secondary">Start over</button>
+  </div>
+</section>
+
+<!-- Step 9 -->
+    <section class="card hidden" id="step9">
+      <div class="step-title"><span class="step-badge">Step 9</span><h2>Hardware work</h2></div>
+      <div class="row" id="hwRow">
+        <label class="option"><input type="checkbox" value="Memory Install" class="hw"> <span><strong>Memory Install</strong></span></label>
+        <label class="option"><input type="checkbox" value="Hard Drive Install" class="hw"> <span><strong>Hard Drive Install</strong></span></label>
+        <label class="option"><input type="checkbox" value="Video Card Install" class="hw"> <span><strong>Video Card Install</strong></span></label>
+        <label class="option"><input type="checkbox" value="Computer Processor Install" class="hw"> <span><strong>Computer Processor Install</strong></span></label>
+        <label class="option"><input type="checkbox" value="Complex Battery Install" class="hw"> <span><strong>Complex Battery Install</strong></span></label>
+        <label class="option"><input type="checkbox" value="Misc Internal Part Install" class="hw"> <span><strong>Misc Internal Part Install</strong></span></label>
+      </div>
+      <div class="actions">
+        <button type="button" id="back9" class="secondary">Back</button>
+        <button type="button" id="next9">Continue</button>
+        <button type="button" id="startOver9" class="secondary">Start over</button>
+      </div>
+    </section>
+
+    <!-- Step 10 (iOS) -->
+    <section class="card hidden" id="step10">
+      <div class="step-title"><span class="step-badge">Step 10</span><h2>Is the client also getting a screen shield installed?</h2></div>
+      <div class="row">
+        <label class="option"><input type="radio" name="ss" value="yes" id="ss_yes"> <span>Yes — Screen Shield Install</span></label>
+        <label class="option"><input type="radio" name="ss" value="no" id="ss_no"> <span>No</span></label>
+      </div>
+      <div class="alert" id="iosResetBanner">Apple Software Repair (ASFT): If the device is being reset, obtain an <strong>alternate contact number</strong> so the client can receive a text message when the reset is complete.</div>
+      <div class="actions">
+        <button type="button" id="back10" class="secondary">Back</button>
+        <button type="button" id="next10">Continue</button>
+        <button type="button" id="startOver10" class="secondary">Start over</button>
+      </div>
+    </section>
+
+    <!-- Results -->
+    <section class="card hidden" id="results">
+      <h2>Recommended Tag(s)</h2>
+      <div id="warnings"></div>
+      <div id="tags"></div>
+      <div id="notes"></div>
+      <div class="actions">
+        <button type="button" id="startOverR" class="secondary">Start over</button>
+      </div>
+    </section>
+  </main>
+
+<script>
+// Intentionally simple + robust: no fancy string quoting, no fragile bindings.
+(function(){
+  // === Res code explanations (display-only) ===
+  const RES_CODE_EXPLANATIONS = {
+  'Data Backup or Transfer': 'Back up or transfer client data between devices or storage locations.',
+  'Operating System Repair': 'Repair OS-level issues such as stability, drivers, malware cleanup, and updates.',
+  'Operating System Install': 'Install or restore the device operating system.',
+  'Diagnostic': 'Run diagnostics to identify hardware or software issues and determine repair path.',
+  'Software Install': 'Install requested applications and standard software items.',
+  'Software Repair': 'Repair malfunctioning applications that crash or error.',
+  'Password Reset': 'Reset local system login credentials for the device.',
+  'PC / Tablet Setup': 'Initial setup for a new PC or tablet.',
+  'Hard Drive Install': 'Install or remove a storage drive (HDD/SSD).',
+  'Memory Install': 'Install RAM modules.',
+  'Video Card Install': 'Install a graphics card.',
+  'Computer Processor Install': 'Install or replace a CPU.',
+  'Complex Battery Install': 'Replace an internal laptop battery.',
+  'Misc Internal Part Install': 'Install other internal components.',
+  'Apple Software Repair': 'Troubleshoot iOS/iPadOS software, updates, restores, and app issues.',
+  'Screen Shield Install': 'Install a protective screen shield.',
+  'PC Build Service': 'Full custom PC build service (assembly, OS/drivers, validation).',
+  'Close Interaction': 'Quick tag used when the issue is resolved during the initial consultation without check-in/pickup.'
+};
+
+  // === BOP labor minutes (touch time) for each Scope of Work ===
+  // Note: FOP minutes are handled separately (34 minutes per tag, does not stack per res code).
+  const BOP_MINUTES = {
+  'Data Backup or Transfer': 57,
+  'Diagnostic': 25,
+  'Operating System Repair': 49,
+  'Operating System Install': 20,
+  'Software Install': 12,
+  'Software Repair': 12,
+  'Password Reset': 20,
+  'PC / Tablet Setup': 0,
+  'Device Setup': 0,
+  'Hard Drive Install': 18,
+  'Memory Install': 10,
+  'Video Card Install': 18,
+  'Computer Processor Install': 18,
+  'Complex Battery Install': 18,
+  'Misc Internal Part Install': 18,
+  'Apple Software Repair': 10,
+  'Screen Shield Install': 0,
+  'PC Build Service': 145,
+  'Close Interaction': 0
+};
+  const FOP_PER_TAG_MINUTES = 34;
+
+  // === FOP labor minutes rules ===
+  // Default PC tag FOP minutes
+  const FOP_BASE_DEFAULT = 34;
+  // Apple Software Repair tag FOP minutes
+  const FOP_BASE_APPLE_ASFT = 25;
+  // Quick tag (Close Interaction) FOP minutes
+  const FOP_BASE_QUICK = 20;
+
+  // Per-service FOP add-ons (stack on top of the tag base)
+  const FOP_ADD_MINUTES = {
+    // PC / Tablet Setup is 45 total FOP, so +11 beyond the standard 34
+    'PC / Tablet Setup': 11,
+    // Precinct screen shield install is 9 minutes FOP
+    'Screen Shield Install': 9
+  };
+
+  // Per-service explicit FOP display minutes (for visibility in bullets)
+  const FOP_DISPLAY_MINUTES = {
+    'Apple Software Repair': 25,
+    'Close Interaction': 20,
+    'Screen Shield Install': 9
+  };
+
+  function fopAddMinutesFor(serviceName){
+    return (serviceName && Object.prototype.hasOwnProperty.call(FOP_ADD_MINUTES, serviceName)) ? (FOP_ADD_MINUTES[serviceName] || 0) : 0;
+  }
+  function fopDisplayMinutesFor(serviceName){
+    return (serviceName && Object.prototype.hasOwnProperty.call(FOP_DISPLAY_MINUTES, serviceName)) ? (FOP_DISPLAY_MINUTES[serviceName] || 0) : 0;
+  }
+
+  function baseFopForTag(services){
+    const svcs = services || [];
+    if(svcs.includes('Close Interaction')) return FOP_BASE_QUICK;
+    if(svcs.includes('Apple Software Repair')) return FOP_BASE_APPLE_ASFT;
+    return FOP_BASE_DEFAULT;
+  }
+
+function bopMinutesFor(serviceName){
+    return (serviceName && Object.prototype.hasOwnProperty.call(BOP_MINUTES, serviceName)) ? (BOP_MINUTES[serviceName] || 0) : 0;
+  }
+
+
+
+ // Surface runtime errors as a banner so Step 1 never goes 'dead' silently.
+ window.addEventListener('error', function(ev){
+   try{
+     const msg = (ev && ev.message) ? ev.message : 'Unknown script error';
+     const w = document.getElementById('warnings');
+     if(w){
+       w.innerHTML='';
+       const a=document.createElement('div');
+       a.className='alert small';
+       a.textContent='Script error: ' + msg;
+       w.appendChild(a);
+       const r=document.getElementById('results');
+       if(r) r.classList.remove('hidden');
+     }
+   }catch(e){}
+ });
+
+  const $ = (id)=>document.getElementById(id);
+  const steps = ['step1','step2','step3','step4','step5','step6','step8','step9a','step9b','step9','step10'];
+
+  const state = {
+    device_type:'',
+    num_devices:null,
+    single_path:null,
+    old_disposition:'',
+    work_location:null,
+    password_reset:null,
+    sw_repair:null,
+    hw:[],
+    hw_needed:null,
+    hw_target:null,
+    screen_shield:false
+  };
+
+  function setProgress(text){ const p=$('progressText'); if(p) p.textContent=text; }
+
+  function showOnly(stepId){
+    steps.forEach(id=>{ const el=$(id); if(el) el.classList.toggle('hidden', id!==stepId); });
+    const r=$('results'); if(r) r.classList.add('hidden');
+  }
+
+  function showResults(){
+    steps.forEach(id=>{ const el=$(id); if(el) el.classList.add('hidden'); });
+    const r=$('results'); if(r) r.classList.remove('hidden');
+    window.scrollTo({top:document.body.scrollHeight, behavior:'smooth'});
+  }
+
+  function clearBanner(){
+ const w=$('warnings');
+ if(w) w.innerHTML='';
+ }
+ function banner(msg){
+ if(!msg) return;
+ clearBanner();
+ const w=$('warnings');
+ if(!w) return;
+ const a=document.createElement('div');
+ a.className='alert small';
+ a.textContent=msg;
+ w.appendChild(a);
+ }
+ function setTags(lines){
+    const t=$('tags');
+    const notesEl=$('notes');
+    if(!t) return;
+    t.innerHTML='';
+    if(notesEl) notesEl.innerHTML='';
+
+    const allLines = (lines || []);
+    const tagLines = allLines.filter(l => String(l).toLowerCase().trim().startsWith('tag '));
+
+    let totalBop = 0;
+    let totalFop = 0;
+
+    allLines.forEach(line=>{
+      const d=document.createElement('div');
+      d.className='tag';
+      const parts = String(line).split(':');
+
+      if(parts.length>=2 && parts[0].trim().toLowerCase().startsWith('tag')){
+        const heading=document.createElement('strong');
+        heading.textContent = parts[0].trim();
+        d.appendChild(heading);
+
+        const svcStr = parts.slice(1).join(':').trim();
+        const svcs = svcStr ? svcStr.split(',').map(x=>x.trim()).filter(Boolean) : [];
+
+        // FOP per-tag base (varies for Quick Tags and Apple Software Repair)
+        let tagFop = baseFopForTag(svcs);
+        // Add any service-specific FOP minutes (PC Setup +11, Screen Shield +9)
+        svcs.forEach(sName => { tagFop += fopAddMinutesFor(sName); });
+        totalFop += tagFop;
+
+        const ul=document.createElement('ul');
+        ul.style.margin='6px 0 0 18px';
+        ul.style.padding='0';
+
+        let tagBop = 0;
+        svcs.forEach(s=>{
+          const bop = bopMinutesFor(s);
+          const fopDisp = fopDisplayMinutesFor(s);
+          const fopAdd = fopAddMinutesFor(s);
+
+          tagBop += bop;
+          totalBop += bop;
+
+          const li=document.createElement('li');
+
+          // Display minutes in orange. BOP minutes show as (xx mins). FOP-only shows (xx mins FOP).
+          if(bop > 0 && fopDisp > 0){
+            li.innerHTML = `${s} (<span style="color:var(--accent)">${bop} mins</span>, <span style="color:var(--accent)">${fopDisp} mins FOP</span>)`;
+          }else if(bop > 0){
+            li.innerHTML = `${s} (<span style="color:var(--accent)">${bop} mins</span>)`;
+          }else if(s === 'PC / Tablet Setup' && fopAdd > 0){
+            li.innerHTML = `${s} (<span style="color:var(--accent)">${fopAdd} mins FOP</span>)`;
+          }else if(fopDisp > 0){
+            li.innerHTML = `${s} (<span style="color:var(--accent)">${fopDisp} mins FOP</span>)`;
+          }else if(fopAdd > 0){
+            li.innerHTML = `${s} (<span style="color:var(--accent)">${fopAdd} mins FOP</span>)`;
+          }else{
+            li.textContent = `${s}`;
+          }
+
+          ul.appendChild(li);
+
+          if(notesEl && RES_CODE_EXPLANATIONS[s]){
+            const p=document.createElement('div');
+            p.className='note';
+            p.textContent='• ' + s + ': ' + RES_CODE_EXPLANATIONS[s];
+            notesEl.appendChild(p);
+          }
+        });
+
+        d.appendChild(ul);
+
+        const sub=document.createElement('div');
+        sub.className='muted';
+        sub.style.marginTop='6px';
+        sub.textContent = `BOP subtotal: ${tagBop} mins`;
+        d.appendChild(sub);
+
+      }else{
+        const strong=document.createElement('strong');
+        strong.textContent=String(line);
+        d.appendChild(strong);
+      }
+
+      t.appendChild(d);
+    });
+
+    // --- Totals (FOP stacks by tag, BOP stacks by res code) ---
+    const tagCount = tagLines.length;
+    const totalMinutes = totalFop + totalBop;
+    const totalHours = totalMinutes / 60;
+
+    if(notesEl){
+      const hr=document.createElement('div');
+      hr.style.marginTop='12px';
+      hr.style.borderTop='1px solid #1f1f1f';
+      hr.style.paddingTop='10px';
+
+      const h=document.createElement('div');
+      h.style.fontWeight='700';
+      h.textContent='Totals';
+      hr.appendChild(h);
+
+      const l1=document.createElement('div');
+      l1.className='muted';
+      l1.textContent = `FOP total (stacking by tag): ${totalFop} mins across ${tagCount} tag(s)`;
+      hr.appendChild(l1);
+
+      const l2=document.createElement('div');
+      l2.className='muted';
+      l2.textContent = `BOP total (stacking): ${totalBop} mins`;
+      hr.appendChild(l2);
+
+      const l3=document.createElement('div');
+      l3.style.marginTop='6px';
+      l3.style.fontWeight='800';
+      l3.innerHTML = `Total labor for this interaction: <span style="color:var(--accent)">${totalHours.toFixed(2)} hrs</span>`;
+      hr.appendChild(l3);
+
+      notesEl.appendChild(hr);
+    }
+  }
+
+  function resetAll(){
+    Object.assign(state,{device_type:'',num_devices:null,single_path:null,old_disposition:'',work_location:null,password_reset:null,sw_repair:null,hw:[],
+    hw_needed:null,
+    hw_target:null,screen_shield:false});
+    document.querySelectorAll('input[type="checkbox"]').forEach(cb=>cb.checked=false);
+    document.querySelectorAll('input[type="radio"]').forEach(rb=>rb.checked=false);
+    document.querySelectorAll('select').forEach(sel=>{ sel.value=''; sel.selectedIndex=0; });
+    const w=$('warnings'); if(w) w.innerHTML='';
+    const t=$('tags'); if(t) t.innerHTML='';
+    const n=$('notes'); if(n) n.innerHTML='';
+    showOnly('step1');
+    setProgress('Step 1 of 10');
+  }
+
+  function proceedFromStep1(){
+ try{
+   const dt = ($('device_type') && $('device_type').value) ? $('device_type').value : '';
+   state.device_type = dt;
+   if(!dt) return;
+ clearBanner();
+
+   // Banner-only branches
+   if(dt==='service_center'){
+  banner("Shipping out to Service Center: Don't forget to Add Data Backup, OS repair, Software Repair, and Diagnostic for our Total members so we can work on the device when it gets back from repair.");
+  setTags(['Tag 1: Operating System Repair, Diagnostic, Data Backup or Transfer, Software Install']);
+  showResults();
+  return;
+}
+   if(dt==='custom_build'){
+  banner('Custom builds require the agent to select Category > Custom Build PC, which will prompt Repair Workbench to offer the the "Custom PC Build" Res Code and properly charge the $250 build fee');
+  setTags(['Tag 1: PC Build Service']);
+  showResults();
+  return;
+}
+   if(dt==='non_computing'){
+  banner('Non-computing devices: The Res Code "Device Setup" would apply here, but since that code does not give any more labor than a Consultation tag, agents should just use the "Close interaction" button instead to save time');
+  setTags(['Tag 1: Close Interaction']);
+  showResults();
+  return;
+}
+
+   // iOS
+   if(dt==='apple_ios'){
+     showOnly('step10');
+     setProgress('Step 10 of 10');
+     return;
+   }
+
+   // computer
+   showOnly('step2');
+   setProgress('Step 2 of 10');
+ }catch(err){
+   banner('Error in Step 1: ' + (err && err.message ? err.message : String(err)));
+ }
+}
+
+function computeAndShowResults(){
+ clearBanner();
+    // Guardrail: never recommend 4+ tags (we keep this tool at <=3 tags).
+    const tags=[];
+
+ function pushCappedTags(startIndex, services, contextLabel){
+ // returns number of tags pushed
+ let idx=startIndex;
+ let pushed=0;
+ for(let i=0;i<services.length;i+=4){
+   const chunk = services.slice(i,i+4);
+   const extraSuffix = (i>0) ? ' (Extra Tag)' : '';
+   const ctxSuffix = contextLabel ? ` (${contextLabel})` : '';
+   tags.push(`Tag ${idx}${extraSuffix}${ctxSuffix}: ` + chunk.join(', '));
+   idx++; pushed++;
+ }
+ return pushed;
+ }
+
+
+    if(state.device_type==='apple_ios'){
+      const svc=['Apple Software Repair'];
+      if(state.screen_shield) svc.push('Screen Shield Install');
+      const pushed = pushCappedTags(1, svc);
+ if(pushed>1) banner('Consider making an extra tag to capture accurate labor. Repair Workbench supports up to 4 res codes per service order.');
+      
+      setTags(tags);
+      showResults();
+      return;
+    }
+
+    if(state.device_type==='computer'){
+      if(state.num_devices===1){
+        if(state.single_path==='standalone'){
+ const svc=['PC / Tablet Setup','Software Install'];
+ const pushed = pushCappedTags(1, svc);
+ if(pushed>1) banner('Consider making an extra tag to capture accurate labor. Repair Workbench supports up to 4 res codes per service order.');
+ setTags(tags);
+ showResults();
+ return;
+}
+
+        // already setup
+        const svc=[];
+        if(state.work_location==='checkedin'){
+          svc.push('Data Backup or Transfer','Operating System Repair','Diagnostic','Software Install');
+        }else{
+          svc.push('Software Install');
+        }
+        if(state.password_reset) svc.push('Password Reset');
+        if(state.sw_repair) svc.push('Software Repair');
+        state.hw.forEach(x=>svc.push(x));
+        const pushed = pushCappedTags(1, svc);
+ if(pushed>1) banner('Consider making an extra tag to capture accurate labor. Repair Workbench supports up to 4 res codes per service order.');
+        setTags(tags);
+        showResults();
+        return;
+      }
+
+      if(state.num_devices===2){
+    // Tag(s) for new device
+    const t1=['Data Backup or Transfer','Software Install','PC / Tablet Setup'];
+    // Password Reset should NEVER be on the new device
+    if(state.sw_repair) t1.push('Software Repair');
+    // Hardware installs may apply to the new device (if selected)
+    if(state.hw_needed===true && state.hw_target==='new'){
+      state.hw.forEach(x=>t1.push(x));
+    }
+    const pushedNew = pushCappedTags(1, t1, 'New Device');
+
+    // Tag(s) for old device start after new-device tags to avoid collisions
+    const oldStart = 1 + pushedNew;
+    let pushedOld = 0;
+
+    // Build old-device services
+    const oldServices=[];
+    if(state.old_disposition==='recycle'){
+      oldServices.push('Hard Drive Install');
+    }else{
+      oldServices.push('Diagnostic','Operating System Repair','Software Install');
+    }
+    // Password Reset always maps to old device
+    if(state.password_reset) oldServices.push('Password Reset');
+    if(state.sw_repair) oldServices.push('Software Repair');
+    // Hardware installs may apply to the old device (if selected)
+    if(state.hw_needed===true && state.hw_target==='old'){
+      state.hw.forEach(x=>oldServices.push(x));
+    }
+
+    pushedOld = pushCappedTags(oldStart, oldServices, 'Old Device');
+
+    // Show overflow guidance only when either device required an extra tag due to >4 res codes
+    if(pushedNew>1 || pushedOld>1){
+      banner('Consider making an extra tag to capture accurate labor. Repair Workbench supports up to 4 res codes per service order.');
+    }
+
+    // If more than 3 tags would have been created, warn instead.
+
+        if(tags.length>3){
+          tags.length=3;
+          banner('Do not create 4 tags on a single interaction. Recommending 4 tags encourages labor misuse and should not be done.');
+        }else{
+          
+        }
+
+        setTags(tags);
+        showResults();
+        return;
+      }
+    }
+  }
+
+  // --- Event delegation (prevents broken bindings) ---
+  document.addEventListener('click', function(e){
+    const id = (e.target && e.target.id) ? e.target.id : '';
+    if(!id) return;
+
+    if(id==='next1'){ e.preventDefault(); proceedFromStep1(); }
+    if(id==='startOver1' || id==='startOver2' || id==='startOver3' || id==='startOver4' || id==='startOver5' || id==='startOver6' || id==='startOver8' || id==='startOver9' || id==='startOver10' || id==='startOverR'){
+      e.preventDefault(); resetAll();
+    }
+
+    if(id==='back2'){ e.preventDefault(); showOnly('step1'); setProgress('Step 1 of 10'); }
+    if(id==='back3'){ e.preventDefault(); showOnly('step2'); setProgress('Step 2 of 10'); }
+    if(id==='back4'){ e.preventDefault(); showOnly('step2'); setProgress('Step 2 of 10'); }
+    if(id==='back5'){ e.preventDefault(); showOnly('step3'); setProgress('Step 3 of 10'); }
+    if(id==='back6'){ e.preventDefault(); showOnly('step5'); setProgress('Step 5 of 10'); }
+    if(id==='back8'){ e.preventDefault(); showOnly('step6'); setProgress('Step 6 of 10'); }
+    if(id==='back9'){ e.preventDefault(); showOnly('step9a'); setProgress('Step 9 of 10'); }
+  if(id==='back9a'){ e.preventDefault();
+    if(state.num_devices===2 && state.old_disposition==='recycle'){
+      showOnly('step4'); setProgress('Step 4 of 10');
+    }else{
+      showOnly('step8'); setProgress('Step 8 of 10');
+    }
+  }
+    if(id==='back10'){ e.preventDefault(); showOnly('step1'); setProgress('Step 1 of 10'); }
+
+    if(id==='next2'){ e.preventDefault(); if(state.num_devices===1) { showOnly('step3'); setProgress('Step 3 of 10'); } else if(state.num_devices===2){ showOnly('step4'); setProgress('Step 4 of 10'); } }
+    if(id==='next3'){ e.preventDefault(); if(state.single_path==='standalone'){ computeAndShowResults(); } else if(state.single_path==='already'){ showOnly('step5'); setProgress('Step 5 of 10'); } }
+    if(id==='next4'){ e.preventDefault(); if(state.old_disposition){
+    if(state.num_devices===2 && state.old_disposition==='recycle'){
+      // recycle/remove-drive: skip password reset + software repair questions
+      state.password_reset=false;
+      state.sw_repair=false;
+      showOnly('step9a'); setProgress('Step 9 of 10');
+    }else{
+      showOnly('step6'); setProgress('Step 6 of 10');
+    }
+  } }
+    if(id==='next5'){ e.preventDefault(); if(state.work_location){ showOnly('step6'); setProgress('Step 6 of 10'); } }
+    if(id==='next6'){ e.preventDefault(); if(state.password_reset!==null){ showOnly('step8'); setProgress('Step 8 of 10'); } }
+    if(id==='next8'){ e.preventDefault(); if(state.sw_repair!==null){ showOnly('step9a'); setProgress('Step 9 of 10'); } }
+  if(id==='next9a'){
+  e.preventDefault();
+  if(state.hw_needed===true){
+    if(state.num_devices===2 && state.old_disposition==='recycle'){
+      // old device is being recycled; hardware can only be on the new device
+      state.hw_target='new';
+      showOnly('step9'); setProgress('Step 10 of 10');
+    }else if(state.num_devices===2){
+      showOnly('step9b'); setProgress('Step 9 of 10');
+    }else{
+      showOnly('step9'); setProgress('Step 10 of 10');
+    }
+  }
+  else if(state.hw_needed===false){ computeAndShowResults(); }
+}
+  if(id==='startOver9a'){ e.preventDefault(); resetAll(); }
+  if(id==='back9b'){ e.preventDefault(); showOnly('step9a'); setProgress('Step 9 of 10'); }
+  if(id==='next9b'){ e.preventDefault(); if(state.hw_target){ showOnly('step9'); setProgress('Step 10 of 10'); } }
+  if(id==='startOver9b'){ e.preventDefault(); resetAll(); }
+
+    if(id==='next9'){ e.preventDefault(); computeAndShowResults(); }
+    if(id==='next10'){ e.preventDefault(); computeAndShowResults(); }
+  });
+
+  document.addEventListener('change', function(e){
+    const t=e.target;
+    if(!t) return;
+    if(t.id==='device_type'){ proceedFromStep1(); }
+    if(t.id==='num_1'){ state.num_devices=1; }
+    if(t.id==='num_2'){ state.num_devices=2; }
+    if(t.id==='single_standalone'){ state.single_path='standalone'; }
+    if(t.id==='single_already'){ state.single_path='already'; }
+    if(t.id==='old_device_disposition'){ state.old_disposition=t.value; }
+    if(t.id==='work_counter'){ state.work_location='counter'; }
+    if(t.id==='work_checkedin'){ state.work_location='checkedin'; }
+    if(t.id==='sys_yes'){ state.password_reset=true; }
+    if(t.id==='sys_no'){ state.password_reset=false; }
+    if(t.id==='swrep_yes'){ state.sw_repair=true; }
+    if(t.id==='swrep_no'){ state.sw_repair=false; }
+    if(t.id==='hw_yes'){ state.hw_needed=true; }
+    if(t.id==='hw_no'){ state.hw_needed=false; }
+
+    if(t.classList && t.classList.contains('hw')){
+      state.hw = Array.from(document.querySelectorAll('.hw:checked')).map(x=>x.value);
+    }
+    if(t.id==='ss_yes'){ state.screen_shield=true; }
+    if(t.id==='ss_no'){ state.screen_shield=false; }
+
+    // Auto-advance for single-select steps (hardware checkboxes do not auto-advance)
+    if(t.id==='num_1' || t.id==='num_2'){
+      if(state.num_devices===1){ showOnly('step3'); setProgress('Step 3 of 10'); }
+      else if(state.num_devices===2){ showOnly('step4'); setProgress('Step 4 of 10'); }
+    }
+    if(t.id==='single_standalone'){
+      computeAndShowResults();
+    }
+    if(t.id==='single_already'){
+      showOnly('step5'); setProgress('Step 5 of 10');
+    }
+    if(t.id==='old_device_disposition' && state.old_disposition){
+    if(state.num_devices===2 && state.old_disposition==='recycle'){
+      state.password_reset=false;
+      state.sw_repair=false;
+      showOnly('step9a'); setProgress('Step 9 of 10');
+    }else{
+      showOnly('step6'); setProgress('Step 6 of 10');
+    }
+  }
+    if((t.id==='work_counter' || t.id==='work_checkedin') && state.work_location){
+      showOnly('step6'); setProgress('Step 6 of 10');
+    }
+    if((t.id==='sys_yes' || t.id==='sys_no') && state.password_reset!==null){
+      showOnly('step8'); setProgress('Step 8 of 10');
+    }
+    if((t.id==='swrep_yes' || t.id==='swrep_no') && state.sw_repair!==null){
+      showOnly('step9a'); setProgress('Step 9 of 10');
+    }
+    
+    // Auto-advance for hardware-needed step (Step 9)
+ if(t.id==='hw_yes'){
+   if(state.num_devices===2 && state.old_disposition==='recycle'){
+     state.hw_target='new';
+     showOnly('step9'); setProgress('Step 10 of 10');
+   }else if(state.num_devices===2){
+     showOnly('step9b'); setProgress('Step 9 of 10');
+   }else{
+     showOnly('step9'); setProgress('Step 10 of 10');
+   }
+ }
+ if(t.id==='hw_no'){
+      computeAndShowResults();
+    }
+
+    // Auto-advance for hardware target device (Step 9)
+    if(t.id==='hw_t_new'){ state.hw_target='new'; showOnly('step9'); setProgress('Step 10 of 10'); }
+    if(t.id==='hw_t_old'){ state.hw_target='old'; showOnly('step9'); setProgress('Step 10 of 10'); }
+if(t.id==='ss_yes' || t.id==='ss_no'){
+      computeAndShowResults();
+    }
+
+  });
+
+  // init
+  resetAll();
+})();
+</script>
+</body>
+</html>
